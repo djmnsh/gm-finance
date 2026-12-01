@@ -342,7 +342,7 @@ details.more .field{background:var(--bg);box-shadow:none}
 .ichips button[aria-pressed="true"]{border-color:var(--ink)}
 .ichips .bub{width:28px;height:28px}.ichips .bub .ic{width:16px;height:16px}
 .ichart small.h{color:var(--muted);font-weight:600}
-.ibars{display:flex;align-items:flex-end;gap:5px;height:130px;margin-top:22px}
+.ibars{display:flex;align-items:flex-end;gap:5px;height:130px;margin-top:22px;direction:ltr}
 .ibc{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;border:0;background:transparent;padding:0;min-width:0}
 .ibv{width:100%;background:#BFE8E5;border-radius:6px 6px 3px 3px;position:relative}
 .ibv.sel{background:var(--band)}
@@ -1486,7 +1486,7 @@ function seriesFor(sel){
 function niceMax(v){ if (v<=0) return 4; const st=v/4, p=Math.pow(10,Math.floor(Math.log10(st))); for (const m of [1,2,2.5,5,10]) if (m*p>=st) return 4*m*p; return 40*p; }
 function savChart(pts){
   const W=340,H=210,pl=4,pr=38,pt=10,pb=24, n=pts.length, mx=niceMax(Math.max(...pts.map(p=>p.v)));
-  const x=i=> n<2 ? (W-pr+pl)/2 : W-pr-(i/(n-1))*(W-pr-pl), y=v=>pt+(1-v/mx)*(H-pt-pb);
+  const x=i=> n<2 ? (W-pr+pl)/2 : pl+(i/(n-1))*(W-pr-pl), y=v=>pt+(1-v/mx)*(H-pt-pb);
   const NS="http://www.w3.org/2000/svg", svg=document.createElementNS(NS,"svg");
   svg.setAttribute("viewBox",`0 0 ${W} ${H}`); svg.setAttribute("class","schart"); svg.setAttribute("role","img"); svg.setAttribute("aria-label","שווי לאורך זמן");
   const fmt=v=> v>=1e6 ? +(v/1e6).toFixed(2)+"M" : v>=1e4 ? Math.round(v/1000)+"K" : v>=1000 ? +(v/1000).toFixed(1)+"K" : String(Math.round(v));
@@ -1495,7 +1495,7 @@ function savChart(pts){
   const line=pts.map((p,i)=>`${x(i).toFixed(1)},${y(p.v).toFixed(1)}`).join(" ");
   if (n>1) g+=`<polygon points="${line} ${x(n-1)},${y(0)} ${x(0)},${y(0)}" class="ar"/>`;
   g+=`<polyline points="${line}" class="ln"/>`;
-  let lastY=null; pts.forEach((p,i)=>{ const [yy,mm]=p.date.split("-"); if (yy!==lastY && (i===0 || +mm<=2)){ lastY=yy; g+=`<text x="${x(i)}" y="${H-6}" class="ax" text-anchor="middle">${+mm}/${yy.slice(2)}</text>`; } });
+  let lastY=null; pts.forEach((p,i)=>{ const [yy,mm]=p.date.split("-"); if (yy!==lastY && (i===0 || +mm<=2)){ lastY=yy; g+=`<text x="${x(i)}" y="${H-6}" class="ax" text-anchor="${i===0&&n>1?"start":"middle"}">${+mm}/${yy.slice(2)}</text>`; } });
   const L=pts[n-1]; g+=`<circle cx="${x(n-1)}" cy="${y(L.v)}" r="4.5" class="dt"/>`;
   svg.innerHTML=g; return svg;
 }
