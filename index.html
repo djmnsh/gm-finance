@@ -259,6 +259,17 @@ details.more .field{background:var(--bg);box-shadow:none}
 .tag{font-size:.72rem;font-weight:700;border-radius:999px;padding:1px 8px;background:var(--p-lav);color:var(--i-lav)}
 .tag.off{background:var(--sunk);color:var(--muted)}
 /* Savings */
+.linkcard{background:var(--card);border-radius:20px;padding:12px 14px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:10px}
+.linkcard.on{background:var(--p-mint);box-shadow:inset 0 0 0 2px #b9e0c6}
+.linkcard .top{display:flex;align-items:center;justify-content:space-between;gap:10px} .linkcard .top b{font-weight:800;font-size:.95rem} .linkcard.on .top b{color:var(--i-mint)}
+.linkcard small{color:var(--i-mint);font-size:.8rem}
+.ltog{flex:none;width:48px;height:28px;border-radius:14px;border:0;background:#d6d6d1;position:relative;padding:0}
+.ltog::after{content:"";position:absolute;top:3px;right:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgb(0 0 0 / .2);transition:right .15s}
+.ltog[aria-pressed="true"]{background:var(--i-mint)} .ltog[aria-pressed="true"]::after{right:23px}
+.lchips{display:flex;flex-wrap:wrap;gap:6px}
+.lchips button{border:2px solid transparent;background:var(--card);border-radius:14px;padding:7px 11px;font-weight:600;font-size:.88rem;font-family:inherit;color:var(--ink)}
+.lchips button[aria-pressed="true"]{border-color:var(--i-mint);color:var(--i-mint)}
+.ftag{display:inline-block;background:var(--p-blue);color:var(--i-blue);border-radius:8px;padding:0 7px;font-size:.72rem;font-weight:700;margin-inline-start:6px}
 .shero{display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px;padding:22px 18px}
 .shero small{color:var(--muted);font-size:.95rem} .shero b{font-size:2.7rem;font-weight:900;line-height:1.1;letter-spacing:-.02em}
 .sline{border-radius:999px;padding:5px 14px;font-weight:600;font-size:.92rem;margin-top:4px}
@@ -331,7 +342,7 @@ details.more .field{background:var(--bg);box-shadow:none}
 .ichips button[aria-pressed="true"]{border-color:var(--ink)}
 .ichips .bub{width:28px;height:28px}.ichips .bub .ic{width:16px;height:16px}
 .ichart small.h{color:var(--muted);font-weight:600}
-.ibars{display:flex;align-items:flex-end;gap:5px;height:130px;margin-top:22px}
+.ibars{display:flex;align-items:flex-end;gap:5px;height:130px;margin-top:22px;direction:ltr}
 .ibc{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;border:0;background:transparent;padding:0;min-width:0}
 .ibv{width:100%;background:#BFE8E5;border-radius:6px 6px 3px 3px;position:relative}
 .ibv.sel{background:var(--band)}
@@ -496,6 +507,7 @@ details.more .field{background:var(--bg);box-shadow:none}
     <div><span class="lbl2">על מה?</span><div class="catgrid" id="fChips"></div>
       <button type="button" class="linkbtn" id="fAllBtn" aria-expanded="false">כל הקטגוריות</button>
       <div class="allgrid" id="fAll" hidden></div></div>
+    <div id="fLinkRow" hidden></div>
     <div id="fDateRow"><label class="lbl2" for="fDate">מתי?</label>
       <div class="daterow"><div class="datebox" id="fDateBox" data-empty=""><input type="date" id="fDate" class="field" aria-label="תאריך"><span class="dash" aria-hidden="true">–</span></div>
       <button type="button" class="pill-btn light" id="fToday">היום</button></div></div>
@@ -649,7 +661,7 @@ const cyc = e => e.date ? cycleOf(e.date) : (+e.cycle||0);
 
 const S = { db:null, year:null, unsub:null, expenses:[], merchants:{}, merchDocExists:false, loaded:false,
   cycle: cycleOf(todayStr()), sumMode:"month", openCat:null, tab:"expenses", budgets:{}, editBudget:false, budDraft:null,
-  recurring:[], recLoaded:false, incomes:[], summaries:{}, isub:"month", icycle:null, ibar:null, sumK:null, sumDraft:null, gen:null, genLoaded:false, rmode:null, sub:"overview", filter:"all", pastCycle:null, pay:[], q:"", cardMap:{}, savings:[], snaps:[], smoves:[], savLoaded:false, vsub:"overview", vdraft:null, vsel:"invest", vsec:null, vinst:null };
+  recurring:[], recLoaded:false, incomes:[], summaries:{}, isub:"month", icycle:null, ibar:null, sumK:null, sumDraft:null, gen:null, genLoaded:false, rmode:null, sub:"overview", filter:"all", pastCycle:null, pay:[], q:"", cardMap:{}, savings:[], snaps:[], smoves:[], savLoaded:false, vsub:"overview", vdraft:null, vsel:"invest", vsec:null, vinst:null, saveLinks:{} };
 // The app always opens on הוצאות › סקירה
 
 // Only show the connection pill when something needs attention (saving or no connection)
@@ -688,7 +700,7 @@ const FB_CONFIG = {
   messagingSenderId: "280013651924",
   appId: "1:280013651924:web:e129d01de6111b1c8c6041"
 };
-const APP_VERSION = "4.1";
+const APP_VERSION = "4.2";
 const ALLOWED = ["menash1244@gmail.com", "gal.ayalon2@gmail.com"];
 function showLogin(msg){ S.splashReady=true; $("login").hidden=false; const lg=$("loginLogo"), hb=document.querySelector("header.band img"); if (hb && !lg.src) lg.src=hb.src;
   if (msg!==undefined){ $("loginErr").textContent=msg; $("loginErr").hidden=!msg; } $("loginBtn").disabled=false; }
@@ -754,6 +766,7 @@ async function startDb(){
   try{ await db.enablePersistence({synchronizeTabs:true}); }catch(e){ /* private mode or another tab: works online only */ }
   S.db=db;
   db.doc("meta/merchants").onSnapshot(s => { S.merchDocExists=s.exists; S.merchants=(s.exists && s.data().map)||{}; }, ()=>{});
+  db.doc("meta/savelinks").onSnapshot(s => { S.saveLinks=(s.exists && s.data().map)||{}; }, ()=>{});
   db.doc("meta/cards").onSnapshot(s => { S.cardMap=(s.exists && s.data().map)||{}; render(); if (S.rmode==="cards") renderR(); }, ()=>{});
   // Apple Pay: the iPhone Shortcut drops each Wallet transaction into inbox/; we turn it into a pending expense
   db.collection("inbox").onSnapshot(s => { s.docs.forEach(d => takeInbox(d.id)); }, ()=>{});
@@ -817,7 +830,7 @@ function instDate(k, day){
 function instRef(t,k){ const date=instDate(k,t.day||1); return {date, ref:S.db.doc(`years/${Math.floor(k/100)}/expenses/r-${t.id}-${k}`)}; }
 function instBody(t,k,extra){ const {date}=instRef(t,k);
   return {amount:+t.amount||0, date, cat:t.cat, sub:t.sub, owner:t.owner||"shared", merchant:t.merchant||t.name||"", card:t.card||"", note:t.note||"",
-    cycle:k, status:"confirmed", recurring:true, recurringId:t.id, recName:t.name||"", name:t.name||"", createdAt:Date.now(), updatedAt:Date.now(), ...(extra||{})}; }
+    cycle:k, status:"confirmed", recurring:true, recurringId:t.id, recName:t.name||"", name:t.name||"", saveTo:t.saveTo||null, createdAt:Date.now(), updatedAt:Date.now(), ...(extra||{})}; }
 let genBusy=false;
 async function ensureGenerated(){
   const k=cycleOf(todayStr());
@@ -830,7 +843,7 @@ async function ensureGenerated(){
     const ids=[];
     for (const t of S.recurring.filter(t=>t.active!==false)){
       const {ref}=instRef(t,k); const ex=await ref.get();
-      if (!ex.exists) await ref.set(instBody(t,k)); ids.push(ref.id);
+      if (!ex.exists){ const b=instBody(t,k); await ref.set(b); if (b.saveTo) await syncLinkMove(ref.id, b); } ids.push(ref.id);
     }
     await S.db.doc(`gen/${k}`).set({created:ids, reviewed:ids.length===0, at:Date.now()});
   }catch(e){ /* try again on next load */ }
@@ -845,7 +858,9 @@ function matchFor(p){
 }
 async function mergeMatch(p, e){
   try{
-    await S.db.doc(`years/${e.year}/expenses/${e.id}`).set({...strip(e), amount:+p.amount||e.amount, card:p.card||e.card||"", charged:true, updatedAt:Date.now()});
+    const nb={...strip(e), amount:+p.amount||e.amount, card:p.card||e.card||"", charged:true, updatedAt:Date.now()};
+    await S.db.doc(`years/${e.year}/expenses/${e.id}`).set(nb);
+    if (nb.saveTo) await syncLinkMove(e.id, nb);
     await S.db.doc(`years/${p.year}/expenses/${p.id}`).delete();
     toast("חוברה להוצאה הקבועה");
   }catch{ toast("החיבור נכשל. נסו שוב."); }
@@ -1391,7 +1406,7 @@ function viewSavInst(s){
       tiles.length ? h("div",{class:"stat3"}, ...tiles) : null),
     pts.length>1 ? h("section",{class:"card pad"}, h("b",{class:"mt",text:"שווי לאורך זמן"}), savChart(pts)) : null,
     h("section",{class:"card pad"}, h("b",{class:"mt",text:"פעולות אחרונות"}),
-      ...recent.map(m=>h("button",{class:"kv mrow",type:"button",onclick:()=>openMove(m)}, h("span",{}, N(dmy(m.date)), " · ", MOVE_KINDS[m.kind]||""),
+      ...recent.map(m=>h("button",{class:"kv mrow",type:"button",onclick:()=>openMove(m)}, h("span",{}, N(dmy(m.date)), " · ", MOVE_KINDS[m.kind]||"", m.fromExpense ? h("span",{class:"ftag",text:"מהוצאות"}) : null),
         h("span",{class:"num "+(m.kind==="dep"?"up":m.kind==="wd"?"dn":""),text:(m.kind==="dep"?"+":m.kind==="wd"?"−":"")+money(+m.amount||0,0).replace("−","")}))),
       !recent.length ? h("p",{class:"shint",text:"עוד אין פעולות."}) : null,
       h("button",{class:"minibtn",type:"button",onclick:()=>openMove(null,s.id)}, kid ? "+ הפקדה או קנייה" : "+ הפקדה או משיכה")),
@@ -1456,7 +1471,7 @@ function viewSavUpdate(){
     h("section",{class:"card pad"}, h("div",{class:"ucol"}, h("span"), h("small",{text:"שווי היום"})), ...rows,
       h("p",{class:"shint c",text:"מה שלא הוקלד נשאר כמו בעדכון הקודם (באפור)."})),
     h("section",{class:"card pad"}, h("b",{class:"mt",text: baseDate ? "הפקדות ומשיכות מאז העדכון הקודם" : "הפקדות ומשיכות"}),
-      ...since.map(m=>h("button",{class:"kv mrow",type:"button",onclick:()=>openMove(m)}, h("span",{}, `${nameOf(m.inst)} · ${MOVE_KINDS[m.kind]||""} `, N(shortDate(m.date))),
+      ...since.map(m=>h("button",{class:"kv mrow",type:"button",onclick:()=>openMove(m)}, h("span",{}, `${nameOf(m.inst)} · ${MOVE_KINDS[m.kind]||""} `, N(shortDate(m.date)), m.fromExpense ? h("span",{class:"ftag",text:"מהוצאות"}) : null),
         h("span",{class:"num "+(m.kind==="dep"?"up":m.kind==="wd"?"dn":""),text:(m.kind==="dep"?"+":m.kind==="wd"?"−":"")+money(+m.amount||0,2).replace("−","")}))),
       h("button",{class:"minibtn",type:"button",onclick:()=>openMove(null)},"+ הפקדה / משיכה / קנייה")),
     h("div",{class:"savebar flat"}, err, h("button",{class:"bigbtn",type:"button",onclick:save,disabled:!S.db}, editing?"שמירת השינויים":"שמירת העדכון"))
@@ -1471,7 +1486,7 @@ function seriesFor(sel){
 function niceMax(v){ if (v<=0) return 4; const st=v/4, p=Math.pow(10,Math.floor(Math.log10(st))); for (const m of [1,2,2.5,5,10]) if (m*p>=st) return 4*m*p; return 40*p; }
 function savChart(pts){
   const W=340,H=210,pl=4,pr=38,pt=10,pb=24, n=pts.length, mx=niceMax(Math.max(...pts.map(p=>p.v)));
-  const x=i=> n<2 ? (W-pr+pl)/2 : W-pr-(i/(n-1))*(W-pr-pl), y=v=>pt+(1-v/mx)*(H-pt-pb);
+  const x=i=> n<2 ? (W-pr+pl)/2 : pl+(i/(n-1))*(W-pr-pl), y=v=>pt+(1-v/mx)*(H-pt-pb);
   const NS="http://www.w3.org/2000/svg", svg=document.createElementNS(NS,"svg");
   svg.setAttribute("viewBox",`0 0 ${W} ${H}`); svg.setAttribute("class","schart"); svg.setAttribute("role","img"); svg.setAttribute("aria-label","שווי לאורך זמן");
   const fmt=v=> v>=1e6 ? +(v/1e6).toFixed(2)+"M" : v>=1e4 ? Math.round(v/1000)+"K" : v>=1000 ? +(v/1000).toFixed(1)+"K" : String(Math.round(v));
@@ -1480,7 +1495,7 @@ function savChart(pts){
   const line=pts.map((p,i)=>`${x(i).toFixed(1)},${y(p.v).toFixed(1)}`).join(" ");
   if (n>1) g+=`<polygon points="${line} ${x(n-1)},${y(0)} ${x(0)},${y(0)}" class="ar"/>`;
   g+=`<polyline points="${line}" class="ln"/>`;
-  let lastY=null; pts.forEach((p,i)=>{ const [yy,mm]=p.date.split("-"); if (yy!==lastY && (i===0 || +mm<=2)){ lastY=yy; g+=`<text x="${x(i)}" y="${H-6}" class="ax" text-anchor="middle">${+mm}/${yy.slice(2)}</text>`; } });
+  let lastY=null; pts.forEach((p,i)=>{ const [yy,mm]=p.date.split("-"); if (yy!==lastY && (i===0 || +mm<=2)){ lastY=yy; g+=`<text x="${x(i)}" y="${H-6}" class="ax" text-anchor="${i===0&&n>1?"start":"middle"}">${+mm}/${yy.slice(2)}</text>`; } });
   const L=pts[n-1]; g+=`<circle cx="${x(n-1)}" cy="${y(L.v)}" r="4.5" class="dt"/>`;
   svg.innerHTML=g; return svg;
 }
@@ -1510,6 +1525,7 @@ function viewSavAnalysis(){
 // Deposit / withdrawal / purchase sheet
 function openMove(m, preset){
   const list=savActive(); if (!list.length){ toast("קודם מוסיפים מכשיר חיסכון"); return; }
+  if (m && m.fromExpense){ toast("ההפקדה הזו נוצרה מהוצאה. משנים או מוחקים אותה דרך ההוצאה."); return; }
   const M = m ? {...m} : {kind:"dep", inst: list.some(s=>s.id===preset) ? preset : list[0].id, date:todayStr()};
   const p=$("vpanel");
   const amt=h("input",{inputmode:"decimal",autocomplete:"off",placeholder:"0","aria-label":"סכום",value:m?String(m.amount):""});
@@ -1589,11 +1605,61 @@ function render(){
   renderR();
 }
 
+// ---------- Savings link: an expense (or a recurring template) can also log a deposit to a savings instrument ----------
+// The deposit lives at smoves/x-<expenseId> {fromExpense}; it follows the expense when it is edited or deleted.
+// meta/savelinks {map: normName -> instId, or "" when the user said no} remembers the choice per expense name.
+const SAV_TILE_EMOJI = g => ({invest:"📈", pension:"🏛️", goal:"🎯", kids:"👦"})[g] || "💰";
+function cycleStart(k){ const L=shift(k||curCycle(),-1); return `${Math.floor(L/100)}-${pad(L%100)}-10`; }
+function guessLink(c, name){
+  const list=savActive(); if (!list.length) return {show:false, on:false, inst:null};
+  const valid = id => list.some(s=>s.id===id) ? id : null;
+  const rem = S.saveLinks[norm(name)];
+  const isSav = !!c && c.cat==="חסכונות";
+  if (rem!==undefined && norm(name)) return rem ? {show:true, on:!!valid(rem), inst:valid(rem)} : {show:isSav, on:false, inst:null};
+  if (!c) return {show:false, on:false, inst:null};
+  const sub=norm(c.sub);
+  if (isSav){
+    let inst=null;
+    if (/ילד/.test(sub)){ const k=list.filter(s=>s.group==="kids"); if (k.length===1) inst=k[0].id; }
+    else if (/חופש/.test(sub)){ const g=list.filter(s=>/חופש/.test(s.name)); if (g.length===1) inst=g[0].id; }
+    return {show:true, on:true, inst};
+  }
+  const m=list.find(s=>norm(s.name)===sub || (sub.length>3 && norm(s.name).includes(sub)));
+  return m ? {show:true, on:true, inst:m.id} : {show:false, on:false, inst:null};
+}
+function linkState(){
+  const c=F.picked?byKey[F.picked]:null, g=guessLink(c, $("fName").value);
+  if (!F.link.touched){ F.link.on=g.on; F.link.inst=g.inst; }
+  return {show: savActive().length>0 && !F.credit && (g.show || F.link.on), g};
+}
+function renderLink(){
+  const row=$("fLinkRow"); if (!F || !F.link){ row.hidden=true; return; }
+  const {show}=linkState(); row.hidden=!show; if (!show) return;
+  const tpl=F.kind==="template", L=F.link;
+  const tog=h("button",{type:"button",class:"ltog","aria-pressed":String(L.on),"aria-label":"לרשום גם כהפקדה",onclick:()=>{ L.on=!L.on; L.touched=true; renderLink(); }});
+  const all=savActive(), main=all.filter(s=>s.group==="goal"||s.group==="kids"||(s.group==="invest"&&s.gain)||s.id===L.inst), shown = L.more||main.length===all.length ? all : main;
+  const chips = L.on ? h("div",{class:"lchips"}, ...shown.map(s=>h("button",{type:"button","aria-pressed":String(L.inst===s.id),onclick:()=>{ L.inst=s.id; L.touched=true; L.on=true; renderLink(); }},
+    SAV_TILE_EMOJI(s.group)+" "+s.name)), shown.length<all.length ? h("button",{type:"button",onclick:()=>{ L.more=true; renderLink(); }},"עוד…") : null) : null;
+  row.replaceChildren(h("div",{class:"linkcard"+(L.on?" on":"")},
+    h("div",{class:"top"}, h("b",{text: tpl ? "כל חודש לרשום גם הפקדה בחסכונות?" : "לרשום גם כהפקדה בחסכונות?"}), tog), chips,
+    L.on ? h("small",{text: tpl ? "בתחילת כל חודש נוצרות גם ההוצאה הקבועה וגם ההפקדה." : "ככה לא צריך להזין את זה פעמיים. האפליקציה זוכרת את הבחירה לפעם הבאה."}) : null));
+}
+// Keep the linked deposit in step with its expense
+async function syncLinkMove(eid, body){
+  const ref=S.db.doc(`smoves/x-${eid}`);
+  if (body && body.saveTo && +body.amount>0)
+    return ref.set({inst:body.saveTo, kind:"dep", amount:Math.round(+body.amount*100)/100, date:body.date||cycleStart(+body.cycle), note:body.name||"", fromExpense:eid,
+      createdAt:body.createdAt||Date.now(), updatedAt:Date.now()});
+  if (S.smoves.some(m=>m.id===`x-${eid}`)) return ref.delete();
+}
+async function rememberLink(name, inst){ const n=norm(name); if (!n || S.saveLinks[n]===inst) return; try{ await S.db.doc("meta/savelinks").set({map:{[n]:inst}},{merge:true}); }catch{} }
+
 // ---------- Form ----------
 let F = null;
 function openForm(e, fromPending){
   F = e ? {...e} : {owner:"shared", date:todayStr()};
   F.kind="expense"; F.scope=null; setMode(false);
+  F.link = F.saveTo ? {on:true, inst:F.saveTo, touched:true} : {on:false, inst:null, touched:!!(e && e.id)};
   F.fromPending=!!fromPending; F.showAll=false; F.openMain=null; F.confirmDel=false;
   F.picked = e && e.cat ? key(e) : null;
   if (fromPending && !e.cat){ const s=suggest(e.merchant)[0]; if (s) F.picked=key(s); }
@@ -1614,7 +1680,7 @@ function openForm(e, fromPending){
   $("sheet").hidden=false;
   if (!e) setTimeout(()=>$("fAmount").focus(),60);
 }
-function setCredit(on){ if (F) F.credit=!!on; $("form").classList.toggle("credit", !!on);
+function setCredit(on){ if (F) F.credit=!!on; $("form").classList.toggle("credit", !!on); if (F && F.link) renderLink();
   $("fKind").querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed", String((b.dataset.k==="1")===!!on)));
   if (F && F.kind!=="template") $("fSave").textContent = F.fromPending ? "אישור ושמירה" : (F.id ? "שמירת שינויים" : (on ? "הוספת זיכוי" : "הוספת הוצאה")); }
 $("fKind").addEventListener("click", ev => { const b=ev.target.closest("button[data-k]"); if (b) setCredit(b.dataset.k==="1"); });
@@ -1627,6 +1693,7 @@ function setMode(tpl){
 }
 function openTemplate(t){
   F = t ? {...t} : {owner:"shared", day:1, active:true};
+  F.link = F.saveTo ? {on:true, inst:F.saveTo, touched:true} : {on:false, inst:null, touched:!!t};
   F.kind="template"; F.scope=null; F.showAll=false; F.openMain=null; F.confirmDel=false; F.fromPending=false;
   F.picked = t && t.cat ? key(t) : null;
   setMode(true);
@@ -1674,11 +1741,13 @@ $("ssheet").addEventListener("click", ev => { if (ev.target.id==="ssheet") close
 $("psheet").addEventListener("click", ev => { if (ev.target.id==="psheet") $("psheet").hidden=true; });
 function setDate(v){ $("fDate").value=v; if(v) $("fDateBox").removeAttribute("data-empty"); else $("fDateBox").setAttribute("data-empty",""); }
 $("fToday").addEventListener("click", ()=>setDate(todayStr()));
+$("fName").addEventListener("input", ()=>{ if (F && F.link) renderLink(); });
 $("fDate").addEventListener("input", ()=>setDate($("fDate").value));
 $("fDate").addEventListener("change", ()=>setDate($("fDate").value));
 function setOwner(o){ F.owner=o; document.querySelectorAll("#fOwners button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.o===o))); }
 function pick(k){ F.picked=k; $("fErr").textContent=""; renderChips(); }
 function renderChips(){
+  renderLink();
   let list = F.suggest.slice(0,5);
   if (F.picked && !list.some(o=>key(o)===F.picked)) list=[byKey[F.picked], ...list.slice(0,4)];
   $("fChips").replaceChildren(...list.map((o,i) => h("button",{type:"button",class:"ct"+(i===0?" top":""),"aria-pressed":String(F.picked===key(o)),onclick:()=>pick(key(o))},
@@ -1742,6 +1811,8 @@ $("form").addEventListener("submit", async ev => {
   const name = $("fName").value.trim() || $("fMerchant").value.trim();
   if (!name){ $("fErr").textContent="איך לקרוא להוצאה? כתבו שם."; $("fName").focus(); return; }
   if (!F.picked){ $("fErr").textContent="בחרו על מה הייתה ההוצאה."; return; }
+  const lk = linkState(), linkTo = lk.show && F.link.on && !F.credit ? F.link.inst : null;
+  if (lk.show && F.link.on && !F.credit && !F.link.inst){ $("fErr").textContent="בחרו לאיזה חיסכון להפקיד, או כבו את ההפקדה."; return; }
   const date = $("fDate").value, c = byKey[F.picked];
   const cycle = date ? cycleOf(date) : (+F.cycle || curCycle());
   const tpl = F.recurringId ? S.recurring.find(t=>t.id===F.recurringId) : null;
@@ -1752,26 +1823,28 @@ $("form").addEventListener("submit", async ev => {
         h("button",{type:"button",class:"pill-btn",onclick:()=>{F.scope="future"; $("form").requestSubmit();}},"מעכשיו והלאה"))));
     $("fSave").hidden=true; return;
   }
-  const {id, year, fromPending, showAll, picked, suggest:_s, openMain, confirmDel, kind, scope, credit, ...rest} = F;
+  const {id, year, fromPending, showAll, picked, suggest:_s, openMain, confirmDel, kind, scope, credit, link:_l, ...rest} = F;
   const body = {...rest, name, amount:(credit?-1:1)*Math.round(amount*100)/100, date, cycle, cat:c.cat, sub:c.sub, owner:F.owner||"shared",
     merchant:$("fMerchant").value.trim(), card:$("fCard").value.trim(), note:$("fNote").value.trim(),
-    status:"confirmed", createdAt:F.createdAt||Date.now(), updatedAt:Date.now()};
+    status:"confirmed", saveTo:linkTo, createdAt:F.createdAt||Date.now(), updatedAt:Date.now()};
   const ny = Math.floor(cycle/100);
   $("fSave").disabled=true; setSync("saving","שומר…");
   try{
     if (id && year!==ny) await S.db.doc(`years/${year}/expenses/${id}`).delete();
     const ref = id ? S.db.doc(`years/${ny}/expenses/${id}`) : S.db.collection(`years/${ny}/expenses`).doc();
     await ref.set(body);
+    await syncLinkMove(ref.id, body);
+    if (lk.show) rememberLink(name, linkTo||"");
     if (tpl && scope==="future"){
       const day = date ? Number(date.split("-")[2]) : (tpl.day||10);
-      await S.db.doc(`recurring/${tpl.id}`).set({...strip(tpl), name:body.name, amount:body.amount, cat:body.cat, sub:body.sub, owner:body.owner, card:body.card, note:body.note, day, updatedAt:Date.now()});
+      await S.db.doc(`recurring/${tpl.id}`).set({...strip(tpl), name:body.name, amount:body.amount, cat:body.cat, sub:body.sub, owner:body.owner, card:body.card, note:body.note, day, saveTo:body.saveTo||null, updatedAt:Date.now()});
     }
     const learn = {}; [body.merchant, body.name].forEach(x=>{ const m=norm(x); if (m && S.merchants[m]!==picked) learn[m]=picked; });
     if (Object.keys(learn).length){
       const mref=S.db.doc("meta/merchants");
       await mref.set({map:learn},{merge:true});
     }
-    closeForm(); toast(fromPending?"אושר ונשמר":(id?"השינויים נשמרו":"ההוצאה נוספה"));
+    closeForm(); toast((fromPending?"אושר ונשמר":(id?"השינויים נשמרו":"ההוצאה נוספה")) + (linkTo ? " · ונרשמה הפקדה ל"+((S.savings.find(x=>x.id===linkTo)||{}).name||"חיסכון") : ""));
     if (cycle<curCycle()){ S.pastCycle=cycle; subscribeYear(); }
     S.tab="expenses";
     render();
@@ -1784,8 +1857,10 @@ async function saveTemplate(amount){
   if (!name){ $("fErr").textContent="תנו שם להוצאה הקבועה."; $("fName").focus(); return; }
   if (!F.picked){ $("fErr").textContent="בחרו קטגוריה."; return; }
   if (!(day>=1 && day<=31)){ $("fErr").textContent="יום בחודש צריך להיות בין 1 ל-31."; return; }
+  const lk = linkState(), linkTo = lk.show && F.link.on ? F.link.inst : null;
+  if (lk.show && F.link.on && !F.link.inst){ $("fErr").textContent="בחרו לאיזה חיסכון להפקיד, או כבו את ההפקדה."; return; }
   const c=byKey[F.picked], k=cycleOf(todayStr());
-  const body={name, amount:Math.round(amount*100)/100, cat:c.cat, sub:c.sub, owner:F.owner||"shared", day,
+  const body={name, amount:Math.round(amount*100)/100, cat:c.cat, sub:c.sub, owner:F.owner||"shared", day, saveTo:linkTo,
     merchant:$("fMerchant").value.trim(), card:$("fCard").value.trim(), note:$("fNote").value.trim(),
     active:F.active!==false, createdAt:F.createdAt||Date.now(), updatedAt:Date.now()};
   $("fSave").disabled=true;
@@ -1794,8 +1869,11 @@ async function saveTemplate(amount){
     await ref.set(body);
     const t={...body, id:ref.id};
     const cur = S.expenses.find(e=>e.recurringId===t.id && cyc(e)===k);
-    if (!F.id && t.active) await instRef(t,k).ref.set(instBody(t,k));
-    else if (cur && !cur.charged) await S.db.doc(`years/${cur.year}/expenses/${cur.id}`).set({...strip(cur), ...instBody(t,k,{createdAt:cur.createdAt||Date.now()}), ...(cur.date?{}:{date:"", cycle:k})});
+    if (!F.id && t.active){ const ir=instRef(t,k).ref, b=instBody(t,k); await ir.set(b); await syncLinkMove(ir.id, b); }
+    else if (cur && !cur.charged){ const b={...strip(cur), ...instBody(t,k,{createdAt:cur.createdAt||Date.now()}), ...(cur.date?{}:{date:"", cycle:k})};
+      await S.db.doc(`years/${cur.year}/expenses/${cur.id}`).set(b); await syncLinkMove(cur.id, b); }
+    else if (cur && cur.charged && (cur.saveTo||null)!==(t.saveTo||null)){ const b={...strip(cur), saveTo:t.saveTo||null};
+      await S.db.doc(`years/${cur.year}/expenses/${cur.id}`).set(b); await syncLinkMove(cur.id, b); }
     const wasEdit=!!F.id; closeForm(); toast(wasEdit ? "ההוצאה הקבועה עודכנה" : "ההוצאה הקבועה נוספה, וגם נספרה בחודש הזה");
     render();
   }catch{ $("fErr").textContent="השמירה נכשלה. בדקו את החיבור ונסו שוב."; }
@@ -1803,7 +1881,7 @@ async function saveTemplate(amount){
 }
 async function del(){
   if (F.kind==="template"){ try{ await S.db.doc(`recurring/${F.id}`).delete(); closeForm(); toast("ההוצאה הקבועה נמחקה"); }catch{ $("fErr").textContent="המחיקה נכשלה. נסו שוב."; } return; }
-  try{ await S.db.doc(`years/${F.year}/expenses/${F.id}`).delete(); closeForm(); toast("ההוצאה נמחקה"); render(); }
+  try{ const eid=F.id; await S.db.doc(`years/${F.year}/expenses/${eid}`).delete(); try{ await syncLinkMove(eid, null); }catch{} closeForm(); toast("ההוצאה נמחקה"); render(); }
   catch{ $("fErr").textContent="המחיקה נכשלה. נסו שוב."; }
 }
 
