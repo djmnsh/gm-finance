@@ -283,6 +283,8 @@ details.more .field{background:var(--bg);box-shadow:none}
 .sback{border:0;background:transparent;color:var(--muted);font-weight:600;font-size:.95rem;padding:2px 2px 0;align-self:flex-start;font-family:inherit}
 .irow2{border-top:1px solid var(--line);padding:14px 0} .irow2:first-child{border-top:0} .irow2 .amt{font-weight:800}
 .irow2 .chev{display:flex;color:#c4c4bf} .irow2 .chev .ic{width:18px;height:18px}
+.kidsum{display:flex;align-items:center;gap:6px;margin-top:10px} .kidsum > div{flex:1;background:var(--p-pink);border-radius:14px;padding:9px 8px;text-align:center;display:flex;flex-direction:column;gap:2px}
+.kidsum small{font-size:.75rem;color:var(--i-pink)} .ihero .kidsum b{font-size:1.05rem;font-weight:800;line-height:1.3} .kidsum .num{font-weight:800} .kidsum .op{font-weight:800;color:var(--muted)}
 .stat3{display:flex;gap:8px;margin-top:10px} .stat3 > div{flex:1;background:var(--sunk);border-radius:14px;padding:9px 6px;text-align:center;display:flex;flex-direction:column;gap:2px}
 .stat3 small{font-size:.75rem;color:var(--muted)} .stat3 .num{font-weight:800;font-size:.98rem}
 .up{color:var(--green)} .dn{color:var(--i-peach)} .muted{color:var(--muted)}
@@ -700,7 +702,7 @@ const FB_CONFIG = {
   messagingSenderId: "280013651924",
   appId: "1:280013651924:web:e129d01de6111b1c8c6041"
 };
-const APP_VERSION = "4.2";
+const APP_VERSION = "4.3";
 const ALLOWED = ["menash1244@gmail.com", "gal.ayalon2@gmail.com"];
 function showLogin(msg){ S.splashReady=true; $("login").hidden=false; const lg=$("loginLogo"), hb=document.querySelector("header.band img"); if (hb && !lg.src) lg.src=hb.src;
   if (msg!==undefined){ $("loginErr").textContent=msg; $("loginErr").hidden=!msg; } $("loginBtn").disabled=false; }
@@ -1396,13 +1398,16 @@ function viewSavInst(s){
   const sgnSpan=v=>h("span",{class:"num "+(v>=0?"up":"dn"),text:sgn(v)});
   let tiles;
   if (kid){ const sn=snapsAsc(), sec=sn.length ? (valAt(sn,sn.length-1,s.id)||0) : 0;
-    tiles=[stat("ניירות ערך", N(money(sec,0))), stat("מזומן", N(money(cashAt(s.id),0))), stat("הופקד", N(money(msum(ms,"dep"),0)))]; }
+    tiles=[stat("הופקד", N(money(msum(ms,"dep"),0))), stat("נקנה", N(money(msum(ms,"buy"),0)))]; }
   else tiles=[st.change!=null ? stat("החודש", chg(st.change,false)) : null, st.gain!=null ? stat("הופקד", N(money(st.nd,0))) : null, st.gain!=null ? stat("רווח", sgnSpan(st.gain)) : null].filter(Boolean);
   if (kid && st.gain!=null) tiles.push(stat("רווח", sgnSpan(st.gain)));
   const pts=seriesFor(s.id), recent=[...ms].sort((a,b)=>(b.date||"").localeCompare(a.date||"")).slice(0,5);
   const backTo = kid && savOf("kids").length===1 ? ["חזרה", ()=>{ S.vinst=null; S.vsec=null; }] : [`חזרה ל${SAVG[s.group].label}`, ()=>{ S.vinst=null; S.vsec=s.group; }];
   return [savBack(...backTo),
-    h("section",{class:"card pad ihero"}, h("small",{text: s.sub ? `${s.name} · ${s.sub}` : s.name}), h("b",{}, st.cur==null ? "–" : N(money(st.cur,0))),
+    h("section",{class:"card pad ihero"}, h("small",{text: kid ? `${s.name} · שווי כולל` : (s.sub ? `${s.name} · ${s.sub}` : s.name)}), h("b",{}, st.cur==null ? "–" : N(money(st.cur,0))),
+      kid ? (()=>{ const sn=snapsAsc(), sec=sn.length ? (valAt(sn,sn.length-1,s.id)||0) : 0;
+        return h("div",{class:"kidsum"}, h("div",{}, h("small",{text:"שווי ניירות הערך"}), h("b",{}, N(money(sec,0)))), h("span",{class:"op",text:"+"}),
+          h("div",{}, h("small",{text:"יתרת מזומן בחשבון"}), h("b",{}, N(money(cashAt(s.id),0))))); })() : null,
       tiles.length ? h("div",{class:"stat3"}, ...tiles) : null),
     pts.length>1 ? h("section",{class:"card pad"}, h("b",{class:"mt",text:"שווי לאורך זמן"}), savChart(pts)) : null,
     h("section",{class:"card pad"}, h("b",{class:"mt",text:"פעולות אחרונות"}),
