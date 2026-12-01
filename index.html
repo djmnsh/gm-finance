@@ -259,6 +259,21 @@ details.more .field{background:var(--bg);box-shadow:none}
 .tag{font-size:.72rem;font-weight:700;border-radius:999px;padding:1px 8px;background:var(--p-lav);color:var(--i-lav)}
 .tag.off{background:var(--sunk);color:var(--muted)}
 /* Savings */
+.shero{display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px;padding:22px 18px}
+.shero small{color:var(--muted);font-size:.95rem} .shero b{font-size:2.7rem;font-weight:900;line-height:1.1;letter-spacing:-.02em}
+.sline{border-radius:999px;padding:5px 14px;font-weight:600;font-size:.92rem;margin-top:4px}
+.sline.ok{background:var(--p-mint);color:var(--i-mint)} .sline.gap{background:var(--p-peach);color:var(--i-peach)}
+.stiles{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.stile{border:0;border-radius:24px;padding:16px;min-height:140px;display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;text-align:right;font:inherit;color:var(--ink)}
+.stile .e{font-size:1.9rem;line-height:1} .stile b{display:block;font-size:1.05rem;font-weight:800} .stile .a{display:block;font-size:1.35rem;font-weight:900;margin-top:2px}
+.sremind{border:0;width:100%;background:var(--p-peach);color:var(--i-peach);border-radius:22px;padding:14px 16px;display:flex;align-items:center;justify-content:space-between;gap:10px;text-align:right;font:inherit}
+.sremind b{display:block;font-weight:800} .sremind small{display:block;font-size:.82rem;opacity:.85;margin-top:2px}
+.sremind .go{background:var(--i-peach);color:#fff;border-radius:14px;padding:8px 14px;font-weight:700;font-size:.9rem;flex:none}
+.sback{border:0;background:transparent;color:var(--muted);font-weight:600;font-size:.95rem;padding:2px 2px 0;align-self:flex-start;font-family:inherit}
+.irow2{border-top:1px solid var(--line);padding:14px 0} .irow2:first-child{border-top:0} .irow2 .amt{font-weight:800}
+.irow2 .chev{display:flex;color:#c4c4bf} .irow2 .chev .ic{width:18px;height:18px}
+.stat3{display:flex;gap:8px;margin-top:10px} .stat3 > div{flex:1;background:var(--sunk);border-radius:14px;padding:9px 6px;text-align:center;display:flex;flex-direction:column;gap:2px}
+.stat3 small{font-size:.75rem;color:var(--muted)} .stat3 .num{font-weight:800;font-size:.98rem}
 .up{color:var(--green)} .dn{color:var(--i-peach)} .muted{color:var(--muted)}
 .hrow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:4px} .hrow > small{color:var(--faint)}
 .scard{display:flex;flex-direction:column;padding:14px 16px}
@@ -634,7 +649,7 @@ const cyc = e => e.date ? cycleOf(e.date) : (+e.cycle||0);
 
 const S = { db:null, year:null, unsub:null, expenses:[], merchants:{}, merchDocExists:false, loaded:false,
   cycle: cycleOf(todayStr()), sumMode:"month", openCat:null, tab:"expenses", budgets:{}, editBudget:false, budDraft:null,
-  recurring:[], recLoaded:false, incomes:[], summaries:{}, isub:"month", icycle:null, ibar:null, sumK:null, sumDraft:null, gen:null, genLoaded:false, rmode:null, sub:"overview", filter:"all", pastCycle:null, pay:[], q:"", cardMap:{}, savings:[], snaps:[], smoves:[], savLoaded:false, vsub:"overview", vdraft:null, vsel:"invest" };
+  recurring:[], recLoaded:false, incomes:[], summaries:{}, isub:"month", icycle:null, ibar:null, sumK:null, sumDraft:null, gen:null, genLoaded:false, rmode:null, sub:"overview", filter:"all", pastCycle:null, pay:[], q:"", cardMap:{}, savings:[], snaps:[], smoves:[], savLoaded:false, vsub:"overview", vdraft:null, vsel:"invest", vsec:null, vinst:null };
 // The app always opens on הוצאות › סקירה
 
 // Only show the connection pill when something needs attention (saving or no connection)
@@ -673,7 +688,7 @@ const FB_CONFIG = {
   messagingSenderId: "280013651924",
   appId: "1:280013651924:web:e129d01de6111b1c8c6041"
 };
-const APP_VERSION = "4.0";
+const APP_VERSION = "4.1";
 const ALLOWED = ["menash1244@gmail.com", "gal.ayalon2@gmail.com"];
 function showLogin(msg){ S.splashReady=true; $("login").hidden=false; const lg=$("loginLogo"), hb=document.querySelector("header.band img"); if (hb && !lg.src) lg.src=hb.src;
   if (msg!==undefined){ $("loginErr").textContent=msg; $("loginErr").hidden=!msg; } $("loginBtn").disabled=false; }
@@ -1281,7 +1296,7 @@ function renderSummary(){
 // savings/<id> {name, sub, group invest|pension|goal|kids, order, gain, monthly, active}
 // snaps/<YYYY-MM-DD> {date, values:{id:n}, typed:[id]}  (one doc per monthly update; missing values carry forward)
 // smoves/<id> {inst, kind dep|wd|buy, amount, date, note}  (buy = kids only: cash -> securities)
-const SAV_GROUPS = [["invest","השקעות","blue","chart"],["pension","פנסיות","lav","bank"],["goal","קרנות למטרה","yellow","target"],["kids","חיסכון לילדים","pink","kid"]];
+const SAV_GROUPS = [["invest","נזילים","blue","chart"],["pension","פנסיות","lav","bank"],["goal","קרנות למטרה","yellow","target"],["kids","חיסכון לילדים","pink","kid"]];
 const SAVG = Object.fromEntries(SAV_GROUPS.map(([id,l,c,i])=>[id,{label:l,color:c,icon:i}]));
 const SUBS_SAV = [["overview","סקירה"],["update","עדכון חודשי"],["analysis","ניתוח"]];
 const MOVE_KINDS = {dep:"הפקדה", wd:"משיכה", buy:"קנייה"};
@@ -1310,7 +1325,7 @@ const savBub = (g, big) => { const i=SAVG[g]||SAVG.invest, b=h("span",{class:`bu
 
 function savSubTabs(){
   return h("div",{class:"subtabs",role:"tablist"}, ...SUBS_SAV.map(([id,label]) =>
-    h("button",{type:"button",role:"tab","aria-selected":String(S.vsub===id),onclick:()=>{ S.vsub=id; render(); window.scrollTo(0,0); }}, label)));
+    h("button",{type:"button",role:"tab","aria-selected":String(S.vsub===id),onclick:()=>{ S.vsub=id; S.vsec=null; S.vinst=null; render(); window.scrollTo(0,0); }}, label)));
 }
 function savEmpty(){
   const inp=h("input",{type:"file",accept:".json,application/json",hidden:true,onchange:e=>{ const f=e.target.files&&e.target.files[0]; if (f) importData(f); }});
@@ -1319,55 +1334,78 @@ function savEmpty(){
     h("div",{class:"btnrow"}, h("button",{class:"pill-btn",type:"button",onclick:()=>inp.click(),disabled:!S.db},"ייבוא מקובץ"),
       h("button",{class:"pill-btn light",type:"button",onclick:()=>openInst(null),disabled:!S.db},"הוספת מכשיר")), inp))];
 }
-function instRow(s){
-  const st=instStat(s);
-  const sub = st.gain!=null && s.group!=="kids" ? h("small",{}, "רווח ", h("span",{class:"num "+(st.gain>=0?"up":"dn"),text:sgn(st.gain)}), " על הפקדות ", N(money(st.nd,0))) : h("small",{text:s.sub||""});
-  return h("button",{class:"row srow",type:"button",onclick:()=>openInst(s)}, h("span",{class:"t"}, h("b",{text:s.name}), sub),
-    h("span",{class:"v"}, h("b",{}, st.cur==null ? "–" : N(money(st.cur,0))), chg(st.change)));
+// Overview: one big rounded number, a tile per section (tap to open), then the instrument's own screen
+const SAV_EMOJI = {invest:"📈", pension:"🏛️", goal:"🏖️", kids:"👦"};
+const kAmt = v => Math.abs(v)>=10000 ? h("span",{}, N(`₪${Math.round(v/1000).toLocaleString("en-US")}`), " אלף") : N(money(v,0));
+const curOf = s => instStat(s).cur;
+function tileLabel(g, list){
+  if (g==="goal" && list.length<=2) return list.map(s=>s.name.split(" ")[0]).join(" ו");
+  if (g==="kids" && list.length===1) return list[0].name;
+  return SAVG[g].label;
 }
-function groupCard(g, list){
-  const f = s=>instStat(s).cur, d = s=>instStat(s).change;
-  const tot=groupTot(list,f), dc=list.some(s=>d(s)!=null) ? groupTot(list,d) : null;
-  return h("section",{class:"card pad scard"},
-    h("div",{class:"shead"}, h("div",{class:"st"}, savBub(g), h("b",{text:SAVG[g].label})),
-      g==="invest" ? h("small",{class:"muted",text:`${list.length} מכשירים`}) : h("div",{class:"sv"}, h("b",{}, N(money(tot,0))), dc!=null ? h("small",{}, chg(dc,false), " החודש") : null)),
-    ...list.map(instRow),
-    g==="pension" ? h("p",{class:"shint",text:"לא נזיל. מוצג בנפרד ולא נכנס לשום סכום כולל."}) : null);
+function savBack(text, fn){ return h("button",{class:"sback",type:"button",onclick:()=>{ fn(); render(); window.scrollTo(0,0); }}, "› ", text); }
+function savTotalCard(label, list){
+  const tot=groupTot(list,curOf), dc=list.some(s=>instStat(s).change!=null) ? groupTot(list,s=>instStat(s).change) : null;
+  return h("section",{class:"card pad ihero"}, h("small",{text:label}), h("b",{}, N(money(tot,0))),
+    dc!=null ? h("div",{class:"hrow"}, h("span",{class:"stag "+(dc>=0?"ok":"gap")}, dc>=0?"▲ ":"▼ ", N(money(Math.abs(dc),0)), " מהעדכון הקודם")) : null);
 }
-function goalCard(s){
-  const st=instStat(s), y=String(new Date().getFullYear()), ms=movesOf(s.id).filter(m=>(m.date||"").startsWith(y));
-  const kv=(l,v)=>h("div",{class:"kv"}, h("span",{text:l}), v);
-  return h("button",{class:"card gcard",type:"button",onclick:()=>openInst(s)}, savBub("goal"),
-    h("b",{class:"gn",text:s.name}), s.sub ? h("small",{class:"muted",text:s.sub}) : null,
-    h("div",{class:"gv"}, st.cur==null ? "–" : N(money(st.cur,0))),
-    kv("הפקדות השנה", N(money(msum(ms,"dep"),0))), kv("משיכות השנה", N(money(msum(ms,"wd"),0))),
-    st.gain!=null ? kv("רווח", h("span",{class:"num "+(st.gain>=0?"up":"dn"),text:sgn(st.gain)})) : +s.monthly ? kv("הפקדה חודשית", N(money(+s.monthly,0))) : null);
+function viewSavHome(){
+  const sn=snapsAsc(), inv=savOf("invest");
+  const tot=groupTot(inv,curOf), dc=inv.some(s=>instStat(s).change!=null) ? groupTot(inv,s=>instStat(s).change) : null;
+  const out=[h("section",{class:"card shero"}, h("small",{text:"סכום הנזילים"}), h("b",{}, kAmt(tot)),
+    dc!=null && Math.round(dc) ? h("span",{class:"sline "+(dc>=0?"ok":"gap")}, dc>=0?"עלו ב־":"ירדו ב־", N(money(Math.abs(dc),0)), dc>=0?" מהעדכון הקודם 👏":" מהעדכון הקודם") : null)];
+  const tiles=SAV_GROUPS.map(([g,,c])=>[g,c,savOf(g)]).filter(([,,l])=>l.length).map(([g,c,list])=>
+    h("button",{type:"button",class:`stile c-${c}`,onclick:()=>{ if (g==="kids" && list.length===1){ S.vinst=list[0].id; S.vsec=null; } else S.vsec=g; render(); window.scrollTo(0,0); }},
+      h("span",{class:"e",text:SAV_EMOJI[g]}), h("span",{}, h("b",{text:tileLabel(g,list)}), h("span",{class:"a"}, kAmt(groupTot(list,curOf))))));
+  out.push(h("div",{class:"stiles"}, ...tiles));
+  const last=sn[sn.length-1];
+  if (!last || cycleOf(last.date)!==curCycle())
+    out.push(h("button",{class:"sremind",type:"button",onclick:()=>{ S.vsub="update"; render(); window.scrollTo(0,0); }},
+      h("span",{}, h("b",{text:"הגיע הזמן לעדכן"}), h("small",{}, last ? ["העדכון האחרון היה ב־", N(shortDate(last.date))] : "עוד לא הוזנו ערכים")), h("span",{class:"go",text:"לעדכון ›"})));
+  else out.push(h("p",{class:"shint c"}, "עודכן ב־", N(dmy(last.date)), " · ", h("button",{class:"textbtn",type:"button",style:"padding:0",onclick:()=>{ S.vsub="update"; render(); }},"לעדכון")));
+  return out;
 }
-function kidCard(s){
-  const sn=snapsAsc(), i=sn.length-1, sec=i>=0 ? (valAt(sn,i,s.id)||0) : 0, cash=cashAt(s.id), st=instStat(s), ms=movesOf(s.id);
-  const kv=(l,v)=>h("div",{class:"kv"}, h("span",{text:l}), v);
-  return h("button",{class:"card pad scard kcard",type:"button",onclick:()=>openInst(s)},
-    h("div",{class:"shead"}, h("div",{class:"st"}, savBub("kids"), h("b",{text:s.name})), h("div",{class:"sv"}, h("b",{}, N(money(sec+cash,0))), h("small",{class:"muted",text:"שווי כולל"}))),
-    h("div",{class:"ktiles"}, h("div",{}, h("small",{text:"ניירות ערך"}), h("b",{}, N(money(sec,0)))), h("div",{}, h("small",{text:"יתרת מזומן"}), h("b",{}, N(money(cash,0))))),
-    kv(+s.monthly ? `הפקדות עד היום (${money(+s.monthly,0)} בחודש)` : "הפקדות עד היום", N(money(msum(ms,"dep"),0))),
-    kv("קניות עד היום", N(money(msum(ms,"buy"),0))),
-    msum(ms,"wd") ? kv("משיכות עד היום", N(money(msum(ms,"wd"),0))) : null,
-    st.gain!=null ? kv("רווח", h("span",{class:"num "+(st.gain>=0?"up":"dn"),text:sgn(st.gain)})) : null);
+function viewSavSection(g){
+  const list=savOf(g);
+  return [savBack("חזרה", ()=>{ S.vsec=null; }), savTotalCard(SAVG[g].label, list),
+    h("section",{class:"card"}, ...list.map(s=>{ const ch=h("span",{class:"chev"}); ch.append(ic("chevL"));
+      return h("button",{class:"row irow2",type:"button",onclick:()=>{ S.vinst=s.id; render(); window.scrollTo(0,0); }},
+        h("span",{class:"t"}, h("b",{text:s.name})), h("span",{class:"amt"}, curOf(s)==null ? "–" : N(money(curOf(s),0))), ch); }),
+      !list.length ? h("div",{class:"empty",text:"אין מכשירים באזור הזה."}) : null),
+    g==="pension" ? h("p",{class:"shint c",text:"לא נזיל. לא נכנס לסכום הנזילים."}) : null,
+    h("div",{class:"links"}, h("button",{class:"linkrow",type:"button",onclick:()=>openInst(null,g)}, h("span",{text:"+ הוספת מכשיר"})))].filter(Boolean);
+}
+function viewSavInst(s){
+  const st=instStat(s), ms=movesOf(s.id), kid=s.group==="kids";
+  const stat=(l,v)=>h("div",{}, h("small",{text:l}), v);
+  const sgnSpan=v=>h("span",{class:"num "+(v>=0?"up":"dn"),text:sgn(v)});
+  let tiles;
+  if (kid){ const sn=snapsAsc(), sec=sn.length ? (valAt(sn,sn.length-1,s.id)||0) : 0;
+    tiles=[stat("ניירות ערך", N(money(sec,0))), stat("מזומן", N(money(cashAt(s.id),0))), stat("הופקד", N(money(msum(ms,"dep"),0)))]; }
+  else tiles=[st.change!=null ? stat("החודש", chg(st.change,false)) : null, st.gain!=null ? stat("הופקד", N(money(st.nd,0))) : null, st.gain!=null ? stat("רווח", sgnSpan(st.gain)) : null].filter(Boolean);
+  if (kid && st.gain!=null) tiles.push(stat("רווח", sgnSpan(st.gain)));
+  const pts=seriesFor(s.id), recent=[...ms].sort((a,b)=>(b.date||"").localeCompare(a.date||"")).slice(0,5);
+  const backTo = kid && savOf("kids").length===1 ? ["חזרה", ()=>{ S.vinst=null; S.vsec=null; }] : [`חזרה ל${SAVG[s.group].label}`, ()=>{ S.vinst=null; S.vsec=s.group; }];
+  return [savBack(...backTo),
+    h("section",{class:"card pad ihero"}, h("small",{text: s.sub ? `${s.name} · ${s.sub}` : s.name}), h("b",{}, st.cur==null ? "–" : N(money(st.cur,0))),
+      tiles.length ? h("div",{class:"stat3"}, ...tiles) : null),
+    pts.length>1 ? h("section",{class:"card pad"}, h("b",{class:"mt",text:"שווי לאורך זמן"}), savChart(pts)) : null,
+    h("section",{class:"card pad"}, h("b",{class:"mt",text:"פעולות אחרונות"}),
+      ...recent.map(m=>h("button",{class:"kv mrow",type:"button",onclick:()=>openMove(m)}, h("span",{}, N(dmy(m.date)), " · ", MOVE_KINDS[m.kind]||""),
+        h("span",{class:"num "+(m.kind==="dep"?"up":m.kind==="wd"?"dn":""),text:(m.kind==="dep"?"+":m.kind==="wd"?"−":"")+money(+m.amount||0,0).replace("−","")}))),
+      !recent.length ? h("p",{class:"shint",text:"עוד אין פעולות."}) : null,
+      h("button",{class:"minibtn",type:"button",onclick:()=>openMove(null,s.id)}, kid ? "+ הפקדה או קנייה" : "+ הפקדה או משיכה")),
+    h("div",{class:"links"}, h("button",{class:"linkrow",type:"button",onclick:()=>openInst(s)}, h("span",{text:"עריכת פרטי המכשיר"})))].filter(Boolean);
 }
 function viewSavOverview(){
   if (!S.savLoaded) return [h("div",{class:"card"}, h("div",{class:"empty",text:"טוען…"}))];
   if (!savActive().length) return savEmpty();
-  const sn=snapsAsc(), inv=savOf("invest"), st=s=>instStat(s);
-  const tot=groupTot(inv,s=>st(s).cur), dc=inv.some(s=>st(s).change!=null) ? groupTot(inv,s=>st(s).change) : null;
-  const out=[h("section",{class:"card pad ihero"}, h("small",{text:"השקעות נזילות"}), h("b",{}, N(money(tot,0))),
-    h("div",{class:"hrow"}, dc!=null ? h("span",{class:"stag "+(dc>=0?"ok":"gap")}, (dc>=0?"▲ ":"▼ "), N(money(Math.abs(dc),0)), " מהעדכון הקודם") : null,
-      sn.length ? h("small",{}, "עודכן ", N(dmy(sn[sn.length-1].date))) : h("small",{text:"עוד לא עודכנו ערכים"})))];
-  if (inv.length) out.push(groupCard("invest", inv));
-  if (savOf("pension").length) out.push(groupCard("pension", savOf("pension")));
-  if (savOf("goal").length) out.push(h("div",{class:"ssec",text:"קרנות למטרה"}), h("div",{class:"ggrid"}, ...savOf("goal").map(goalCard)));
-  if (savOf("kids").length) out.push(h("div",{class:"ssec",text:"חיסכון לילדים"}), ...savOf("kids").map(kidCard));
-  out.push(h("div",{class:"links"}, h("button",{class:"linkrow",type:"button",onclick:()=>openInst(null)}, h("span",{text:"+ הוספת מכשיר חיסכון"}))));
-  return out;
+  const inst = S.vinst && savActive().find(s=>s.id===S.vinst);
+  if (inst) return viewSavInst(inst);
+  S.vinst=null;
+  if (S.vsec && savOf(S.vsec).length) return viewSavSection(S.vsec);
+  S.vsec=null;
+  return viewSavHome();
 }
 
 // Monthly update: type today's value next to last month's; anything left empty stays as it was
@@ -1430,13 +1468,13 @@ function seriesFor(sel){
   const sn=snapsAsc(), insts = sel==="invest"||sel==="pension" ? S.savings.filter(s=>s.group===sel) : S.savings.filter(s=>s.id===sel);
   return sn.map((x,i)=>{ let t=null; insts.forEach(s=>{ const v=worthAt(sn,i,s); if (v!=null) t=(t||0)+v; }); return {date:x.date, v:t}; }).filter(p=>p.v!=null);
 }
-function niceMax(v){ if (v<=0) return 1; const p=Math.pow(10,Math.floor(Math.log10(v))); for (const m of [1,1.5,2,2.5,3,4,5,6,8,10]) if (m*p>=v) return m*p; return 10*p; }
+function niceMax(v){ if (v<=0) return 4; const st=v/4, p=Math.pow(10,Math.floor(Math.log10(st))); for (const m of [1,2,2.5,5,10]) if (m*p>=st) return 4*m*p; return 40*p; }
 function savChart(pts){
   const W=340,H=210,pl=4,pr=38,pt=10,pb=24, n=pts.length, mx=niceMax(Math.max(...pts.map(p=>p.v)));
   const x=i=> n<2 ? (W-pr+pl)/2 : W-pr-(i/(n-1))*(W-pr-pl), y=v=>pt+(1-v/mx)*(H-pt-pb);
   const NS="http://www.w3.org/2000/svg", svg=document.createElementNS(NS,"svg");
   svg.setAttribute("viewBox",`0 0 ${W} ${H}`); svg.setAttribute("class","schart"); svg.setAttribute("role","img"); svg.setAttribute("aria-label","שווי לאורך זמן");
-  const fmt=v=> v>=1e6 ? (v/1e6).toFixed(v%1e6?1:0)+"M" : Math.round(v/1000)+"K";
+  const fmt=v=> v>=1e6 ? +(v/1e6).toFixed(2)+"M" : v>=1e4 ? Math.round(v/1000)+"K" : v>=1000 ? +(v/1000).toFixed(1)+"K" : String(Math.round(v));
   let g="";
   for (let k=0;k<=4;k++){ const v=mx*k/4; g+=`<line x1="${pl}" x2="${W-pr}" y1="${y(v)}" y2="${y(v)}" class="gl"/><text x="${W-pr+5}" y="${y(v)+4}" class="ax">${v?fmt(v):"0"}</text>`; }
   const line=pts.map((p,i)=>`${x(i).toFixed(1)},${y(p.v).toFixed(1)}`).join(" ");
@@ -1450,7 +1488,7 @@ function viewSavAnalysis(){
   if (!S.savLoaded) return [h("div",{class:"card"}, h("div",{class:"empty",text:"טוען…"}))];
   if (!savActive().length) return savEmpty();
   const sel=S.vsel||"invest", pts=seriesFor(sel);
-  const label = sel==="invest" ? "ההשקעות" : sel==="pension" ? "הפנסיות" : ((S.savings.find(s=>s.id===sel)||{}).name||"");
+  const label = sel==="invest" ? "הנזילים" : sel==="pension" ? "הפנסיות" : ((S.savings.find(s=>s.id===sel)||{}).name||"");
   const Y=String(new Date().getFullYear()), before=pts.filter(p=>p.date<Y+"-01-01"), inY=pts.filter(p=>p.date>=Y+"-01-01");
   const start = before.length ? before[before.length-1] : inY[0], end=pts[pts.length-1];
   const chip=(id,l)=>h("button",{type:"button",class:"chip"+(sel===id?" on":""),onclick:()=>{ S.vsel=id; render(); }}, l);
@@ -1460,7 +1498,7 @@ function viewSavAnalysis(){
   if (start && end && end!==start){ const d=end.v-start.v;
     out.push(h("section",{class:"card pad ihero"}, h("small",{text:`גידול ${label} מתחילת ${Y}`}), h("b",{class:d>=0?"up":"dn"}, h("span",{class:"num",text:sgn(d)})),
       h("small",{}, "מ־", N(money(start.v,0)), " ל־", N(money(end.v,0)), " · כולל הפקדות"))); }
-  out.push(h("section",{class:"card pad"}, h("div",{class:"chips2"}, chip("invest","השקעות"), chip("pension","פנסיות"), pick),
+  out.push(h("section",{class:"card pad"}, h("div",{class:"chips2"}, chip("invest","נזילים"), chip("pension","פנסיות"), pick),
     pts.length ? savChart(pts) : h("div",{class:"empty",text:"אין עדיין נתונים לגרף."})));
   const gl=savActive().map(s=>[s,instStat(s)]).filter(([,st])=>st.gain!=null);
   if (gl.length) out.push(h("section",{class:"card pad"}, h("b",{class:"mt",text:"רווח אמיתי (שווי פחות הפקדות נטו)"}),
@@ -1470,9 +1508,9 @@ function viewSavAnalysis(){
 }
 
 // Deposit / withdrawal / purchase sheet
-function openMove(m){
+function openMove(m, preset){
   const list=savActive(); if (!list.length){ toast("קודם מוסיפים מכשיר חיסכון"); return; }
-  const M = m ? {...m} : {kind:"dep", inst:list[0].id, date:todayStr()};
+  const M = m ? {...m} : {kind:"dep", inst: list.some(s=>s.id===preset) ? preset : list[0].id, date:todayStr()};
   const p=$("vpanel");
   const amt=h("input",{inputmode:"decimal",autocomplete:"off",placeholder:"0","aria-label":"סכום",value:m?String(m.amount):""});
   const kseg=h("div",{class:"kindseg",role:"group","aria-label":"סוג"}), chips=h("div",{class:"ichips"});
@@ -1504,8 +1542,8 @@ function openMove(m){
 function closeV(){ $("vsheet").hidden=true; }
 
 // Instrument sheet: name, company, section, whether all deposits are known (real gain), monthly deposit, hide
-function openInst(s){
-  const I = s ? {...s} : {group:"invest", gain:false, active:true};
+function openInst(s, presetGroup){
+  const I = s ? {...s} : {group:presetGroup||"invest", gain:false, active:true};
   const p=$("vpanel");
   const name=h("input",{class:"field",autocomplete:"off",placeholder:"למשל: קרן השתלמות גל",value:I.name||"","aria-label":"שם"});
   const sub=h("input",{class:"field",autocomplete:"off",placeholder:"למשל: הראל",value:I.sub||"","aria-label":"חברה"});
