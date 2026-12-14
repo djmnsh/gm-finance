@@ -702,7 +702,7 @@ const FB_CONFIG = {
   messagingSenderId: "280013651924",
   appId: "1:280013651924:web:e129d01de6111b1c8c6041"
 };
-const APP_VERSION = "4.3";
+const APP_VERSION = "4.4";
 const ALLOWED = ["menash1244@gmail.com", "gal.ayalon2@gmail.com"];
 function showLogin(msg){ S.splashReady=true; $("login").hidden=false; const lg=$("loginLogo"), hb=document.querySelector("header.band img"); if (hb && !lg.src) lg.src=hb.src;
   if (msg!==undefined){ $("loginErr").textContent=msg; $("loginErr").hidden=!msg; } $("loginBtn").disabled=false; }
@@ -1327,8 +1327,10 @@ const msum = (list, kind) => list.filter(m=>m.kind===kind).reduce((s,m)=>s+(+m.a
 // value of one instrument at snapshot index i (carried forward from the last snapshot that has it)
 function valAt(snaps, i, id){ for (let j=i;j>=0;j--){ const v=(snaps[j].values||{})[id]; if (v!=null && v!=="") return +v; } return null; }
 function cashAt(id, date){ const ms=movesOf(id).filter(m=>!date || m.date<=date); return msum(ms,"dep")-msum(ms,"buy")-msum(ms,"wd"); }
-// total worth: kids = securities + cash in the account
-function worthAt(snaps, i, s){ const v=valAt(snaps,i,s.id); if (s.group!=="kids") return v; if (i<0) return null; const c=cashAt(s.id, snaps[i].date); return v==null && !c ? null : (v||0)+c; }
+// total worth: kids = securities + cash in the account.
+// The latest snapshot is "now" (it is edited in place during the month), so it takes every move so far;
+// older snapshots take the moves up to their own date.
+function worthAt(snaps, i, s){ const v=valAt(snaps,i,s.id); if (s.group!=="kids") return v; if (i<0) return null; const c=cashAt(s.id, i===snaps.length-1 ? null : snaps[i].date); return v==null && !c ? null : (v||0)+c; }
 const netDep = s => { const ms=movesOf(s.id); return msum(ms,"dep")-msum(ms,"wd"); };
 function instStat(s){
   const sn=snapsAsc(), i=sn.length-1, cur=worthAt(sn,i,s), prv=i>0?worthAt(sn,i-1,s):null;
