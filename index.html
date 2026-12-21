@@ -467,6 +467,17 @@ details.more .field{background:var(--bg);box-shadow:none}
 .importcard{background:var(--p-blue);border-radius:24px;padding:16px;display:flex;flex-direction:column;gap:10px}
 .importcard h2{margin:0;font-size:17px}
 .importcard p{margin:0;color:var(--muted)}
+/* Clear (X) button inside text fields: shown only while the field has text (placeholder hidden) */
+.clr{position:relative;display:block}
+.clr>.field{padding-left:44px}
+.cbtn{position:absolute;left:8px;top:50%;transform:translateY(-50%);width:32px;height:32px;border:0;padding:0;margin:0;background:none;display:grid;place-items:center;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.clr>textarea~.cbtn{top:10px;transform:none}
+.cbtn i{width:20px;height:20px;border-radius:50%;background:#BDBDB7;display:grid;place-items:center}
+.cbtn svg{width:10px;height:10px;stroke:#fff;stroke-width:3.2;stroke-linecap:round;fill:none}
+:placeholder-shown~.cbtn{display:none}
+input[type=search]::-webkit-search-cancel-button{-webkit-appearance:none;display:none}
+.amtbox{position:relative}
+.amtbox .cbtn{position:static;transform:none;align-self:center;margin-left:4px}
 </style>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
@@ -631,6 +642,29 @@ const pad = n => String(n).padStart(2,"0");
 const $ = id => document.getElementById(id);
 const norm = s => (s||"").trim().toLowerCase().replace(/\s+/g," ");
 
+// Wrap a text field with a clear (X) button; returns the wrapper (in place if the field is already in the page)
+function clr(el, wrapTag){
+  const w=document.createElement(wrapTag||"span"); w.className="clr";
+  if (el.parentNode) el.replaceWith(w);
+  const b=h("button",{type:"button",class:"cbtn","aria-label":"ניקוי",tabindex:"-1",
+    onpointerdown:e=>e.preventDefault(),
+    onclick:e=>{ e.preventDefault(); e.stopPropagation(); el.value=""; el.dispatchEvent(new Event("input",{bubbles:true})); el.focus(); }});
+  b.innerHTML='<i><svg viewBox="0 0 10 10"><path d="M2 2l6 6M8 2 2 8"/></svg></i>';
+  w.append(el,b); return w;
+}
+// The big amount field keeps its centred layout: the X sits right after the number
+// and the field is as wide as what is typed, so the X stays next to it
+function clrAmt(el){
+  const w=clr(el,"div"); w.className=""; w.style.display="contents";
+  const d=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,"value");
+  const cx=document.createElement("canvas").getContext("2d");
+  const fit=()=>{ const cs=getComputedStyle(el); if (!cs.fontSize) return; cx.font=`${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+    el.style.width=Math.ceil(cx.measureText(d.get.call(el)||el.placeholder||"0").width+6)+"px"; };
+  if (document.fonts) document.fonts.ready.then(fit);
+  Object.defineProperty(el,"value",{configurable:true, get(){ return d.get.call(el); }, set(v){ d.set.call(el,v); fit(); }});
+  el.addEventListener("input",fit); fit();
+  return w;
+}
 function h(tag, attrs, ...kids){
   const el = document.createElement(tag);
   for (const [k,v] of Object.entries(attrs||{})){
@@ -992,7 +1026,7 @@ function ownerFilter(){
   const q=h("input",{id:"qSearch",class:"field",type:"search",placeholder:"חיפוש: שם, בית עסק, הערה או קטגוריה","aria-label":"חיפוש הוצאות",autocomplete:"off",enterkeyhint:"search"});
   q.value=S.q;
   q.addEventListener("input", ()=>{ const pos=q.selectionStart; S.q=q.value; render(); const nq=$("qSearch"); if(nq){ nq.focus(); try{ nq.setSelectionRange(pos,pos); }catch{} } });
-  out.push(h("div",{class:"qbox"}, q));
+  out.push(h("div",{class:"qbox"}, clr(q)));
   if (n) out.push(h("div",{class:"fnote"}, "מסונן לפי אמצעי תשלום:", h("b",{text:S.pay.map(payLabel).join(", ")}),
     h("button",{type:"button",onclick:()=>{S.pay=[]; render();}},"ניקוי")));
   return out;
@@ -1228,7 +1262,7 @@ function openIncome(x){
   const amt=h("input",{id:"iAmount",inputmode:"decimal",autocomplete:"off",placeholder:"0","aria-label":"סכום",value:x?String(x.amount):""});
   const name=h("input",{id:"iName",class:"field",autocomplete:"off",placeholder:"למשל: מכירת עגלה, מתנה",value:IF.name||""});
   const nameLbl=h("label",{class:"lbl2",for:"iName"});
-  const nameRow=h("div",{}, nameLbl, name);
+  const nameRow=h("div",{}, nameLbl, clr(name));
   const chipLbl=h("span",{class:"lbl2"}), eyebrow=h("span",{class:"eyebrow"}), saveBtn=h("button",{type:"button",class:"bigbtn",onclick:()=>save()});
   const chips=h("div",{class:"ichips"});
   const kseg=h("div",{class:"kindseg",role:"group","aria-label":"סוג"});
@@ -1261,10 +1295,10 @@ function openIncome(x){
   const x0=h("button",{type:"button",class:"x","aria-label":"סגירה",onclick:closeIncome}); x0.innerHTML='<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg>';
   const del = x ? h("button",{type:"button",class:"textbtn",style:"color:var(--danger)",onclick:async()=>{ try{ await S.db.doc(`incomes/${x.id}`).delete(); closeIncome(); toast("נמחק"); }catch{ err.textContent="המחיקה נכשלה. נסו שוב."; } }}, isWd(x)?"מחיקת המשיכה":"מחיקת ההכנסה") : null;
   p.replaceChildren(h("header",{}, eyebrow, x0), kseg,
-    h("label",{class:"amtbox",for:"iAmount"}, h("span",{text:"₪"}), amt),
+    h("label",{class:"amtbox",for:"iAmount"}, h("span",{text:"₪"}), clrAmt(amt)),
     h("div",{}, chipLbl, chips), nameRow,
     h("div",{}, h("label",{class:"lbl2",for:"iDate",text:"מתי?"}), date),
-    h("div",{}, h("label",{class:"lbl2",for:"iNote",text:"הערה (לא חובה)"}), note),
+    h("div",{}, h("label",{class:"lbl2",for:"iNote",text:"הערה (לא חובה)"}), clr(note)),
     h("div",{class:"savebar"}, err, saveBtn, del));
   $("isheet").hidden=false; if (!x) setTimeout(()=>amt.focus(),60);
 }
@@ -1554,10 +1588,10 @@ function openMove(m, preset){
   };
   const x0=h("button",{type:"button",class:"x","aria-label":"סגירה",onclick:closeV}); x0.innerHTML='<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg>';
   p.replaceChildren(h("header",{}, h("span",{class:"eyebrow",text:m?"עריכת פעולה":"פעולה חדשה"}), x0), kseg,
-    h("label",{class:"amtbox"}, h("span",{text:"₪"}), amt),
+    h("label",{class:"amtbox"}, h("span",{text:"₪"}), clrAmt(amt)),
     h("div",{}, h("span",{class:"lbl2",text:"באיזה חיסכון?"}), chips),
     h("div",{}, h("span",{class:"lbl2",text:"מתי?"}), date),
-    h("div",{}, h("span",{class:"lbl2",text:"הערה"}), note),
+    h("div",{}, h("span",{class:"lbl2",text:"הערה"}), clr(note)),
     h("div",{class:"savebar"}, err, h("button",{type:"button",class:"bigbtn",onclick:save}, m?"שמירת שינויים":"הוספה"),
       m ? h("button",{type:"button",class:"textbtn danger",onclick:async()=>{ try{ await S.db.doc(`smoves/${m.id}`).delete(); closeV(); toast("נמחק"); }catch{ err.textContent="המחיקה נכשלה."; } }},"מחיקה") : null));
   $("vsheet").hidden=false; if (!m) setTimeout(()=>amt.focus(),60);
@@ -1575,7 +1609,7 @@ function openInst(s, presetGroup){
   const chips=h("div",{class:"ichips"}), mrow=h("div",{}), grow=h("label",{class:"chk"}, gain, h("span",{text:"כל ההפקדות רשומות כאן (מציג רווח אמיתי)"}));
   const draw=()=>{ chips.replaceChildren(...SAV_GROUPS.map(([id,l])=>h("button",{type:"button","aria-pressed":String(I.group===id),onclick:()=>{ I.group=id; draw(); }}, savBub(id), l)));
     mrow.hidden = !(I.group==="goal"||I.group==="kids"); grow.hidden = I.group==="kids"; };
-  mrow.append(h("span",{class:"lbl2",text:"הפקדה חודשית"}), monthly); draw();
+  mrow.append(h("span",{class:"lbl2",text:"הפקדה חודשית"}), clr(monthly)); draw();
   const err=h("p",{class:"err",role:"alert"});
   const save=async()=>{
     if (!name.value.trim()){ err.textContent="תנו שם למכשיר."; name.focus(); return; }
@@ -1585,8 +1619,8 @@ function openInst(s, presetGroup){
   };
   const x0=h("button",{type:"button",class:"x","aria-label":"סגירה",onclick:closeV}); x0.innerHTML='<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg>';
   p.replaceChildren(h("header",{}, h("span",{class:"eyebrow",text:s?"עריכת מכשיר חיסכון":"מכשיר חיסכון חדש"}), x0),
-    h("div",{}, h("span",{class:"lbl2",text:"שם"}), name),
-    h("div",{}, h("span",{class:"lbl2",text:"חברה (לא חובה)"}), sub),
+    h("div",{}, h("span",{class:"lbl2",text:"שם"}), clr(name)),
+    h("div",{}, h("span",{class:"lbl2",text:"חברה (לא חובה)"}), clr(sub)),
     h("div",{}, h("span",{class:"lbl2",text:"באיזה אזור?"}), chips), mrow, grow,
     h("div",{class:"savebar"}, err, h("button",{type:"button",class:"bigbtn",onclick:save}, s?"שמירת שינויים":"הוספה"),
       s ? h("button",{type:"button",class:"textbtn danger",onclick:async()=>{ try{ await S.db.doc(`savings/${s.id}`).set({active:false,updatedAt:Date.now()},{merge:true}); closeV(); toast("המכשיר הוסתר"); }catch{ err.textContent="לא הצלחנו. נסו שוב."; } }},"הסתרת המכשיר (נסגר)") : null));
@@ -1748,6 +1782,7 @@ $("ssheet").addEventListener("click", ev => { if (ev.target.id==="ssheet") close
 $("psheet").addEventListener("click", ev => { if (ev.target.id==="psheet") $("psheet").hidden=true; });
 function setDate(v){ $("fDate").value=v; if(v) $("fDateBox").removeAttribute("data-empty"); else $("fDateBox").setAttribute("data-empty",""); }
 $("fToday").addEventListener("click", ()=>setDate(todayStr()));
+["fName","fMerchant","fNote","fDay"].forEach(id=>clr($(id))); clrAmt($("fAmount"));
 $("fName").addEventListener("input", ()=>{ if (F && F.link) renderLink(); });
 $("fDate").addEventListener("input", ()=>setDate($("fDate").value));
 $("fDate").addEventListener("change", ()=>setDate($("fDate").value));
